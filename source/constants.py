@@ -52,7 +52,7 @@ COSTUME_PIECES = {
     "Pumpkin": {
         "CostumePattern_Pumpkin": "Pumpkin Pattern",
         "CostumePiece_PaperMache": "Paper Mache",
-        "CostumePiece_OrangePaint": "Paint",
+        "CostumePiece_OrangePaint": "Orange Paint",
         "CostumePiece_Leaves": "Leaves",
     },
     "Vampire": {
