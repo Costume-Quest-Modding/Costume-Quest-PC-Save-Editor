@@ -5,6 +5,8 @@ import sys
 BASE_DIR = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
 CARDS_DIR = os.path.join(BASE_DIR, "images", "cards")
 COSTUME_DIR = os.path.join(BASE_DIR, "images", "costumes")
+COSTUMEPATTERN_DIR = os.path.join(BASE_DIR, "images", "costumepatterns")
+COSTUMEPIECE_DIR = os.path.join(BASE_DIR, "images", "costumepieces")
 STAMP_DIR = os.path.join(BASE_DIR, "images", "battle_stamps")
 
 NAMES = ["Reynold/Wren", "Everett", "Lucy"]
@@ -236,5 +238,15 @@ BATTLE_ITEM_PATTERN = re.compile(
 
 COSTUME_IMAGES = {
     key: os.path.join(COSTUME_DIR, f"{key.lower()}.png")
+    for key in COSTUME_DISPLAY_NAMES
+}
+
+COSTUMEPATTERN_IMAGES = {
+    key: os.path.join(COSTUMEPATTERN_DIR, f"costumepattern_{key.removeprefix('Costume_').lower()}.png")
+    for key in COSTUME_DISPLAY_NAMES
+}
+
+COSTUMEPIECE_IMAGES = {
+    key: os.path.join(COSTUMEPIECE_DIR, f"costumepiece_{key.removeprefix('Costume_').lower()}.png")
     for key in COSTUME_DISPLAY_NAMES
 }

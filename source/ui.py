@@ -98,6 +98,8 @@ def create_tabs(root):
     battle_progress_text = tk.StringVar(value="0 / 0 (0%)")
     cards_progress_text = tk.StringVar(value="0 / 0 (0%)")
     costumes_progress_text = tk.StringVar(value="0 / 0 (0%)")
+    pattern_progress_text = tk.StringVar(value="0 / 0 (0%)")
+    piece_progress_text = tk.StringVar(value="0 / 0 (0%)")
 
     frames = {}
 
@@ -127,9 +129,11 @@ def create_tabs(root):
     # Create CostumesTab instance
     costumes_frame = CostumesTab(
         notebook,
-        progress_text_var=costumes_progress_text
+        progress_text_var=costumes_progress_text,
+        progress_text_var2=pattern_progress_text,
+        progress_text_var3=piece_progress_text
     )
-    frames["Costumes & Pieces"] = costumes_frame
+    frames["Costumes, Patterns & Pieces"] = costumes_frame
 
     # Create StatsTab instance
     stats_frame = StatsTab(notebook)
@@ -143,7 +147,7 @@ def create_tabs(root):
     notebook.add(frames["Summary"], text="Summary")
     notebook.add(frames["Battle Stamps"], text="Battle Stamps")
     notebook.add(frames["Cards"], text="Cards")
-    notebook.add(frames["Costumes & Pieces"], text="Costumes & Pieces")
+    notebook.add(frames["Costumes, Patterns & Pieces"], text="Costumes, Patterns & Pieces")
     notebook.add(frames["Stats, Equips & World"], text="Stats, Equips & World")
     notebook.add(frames["Quests"], text="Quests")
 
