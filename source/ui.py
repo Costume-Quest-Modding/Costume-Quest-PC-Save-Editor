@@ -9,6 +9,10 @@ from .tabs.quests import QuestsTab
 from .tabs.costumes import CostumesTab
 from .tabs.stats import StatsTab
 from .tabs.summary import SummaryTab
+from .tabs.debug import DebugTab
+
+# Developer settings
+DEBUG_MODE = False  # Set to True to enable the Debug tab for development purposes.
 
 # ---------- UI builder ----------
 
@@ -143,6 +147,11 @@ def create_tabs(root):
     quests_frame = QuestsTab(notebook)
     frames["Quests"] = quests_frame
 
+    # Create DebugTab instance (developer only)
+    if DEBUG_MODE:
+        debug_frame = DebugTab(notebook)
+        frames["Debug"] = debug_frame
+
     # Add tabs in the desired order
     notebook.add(frames["Summary"], text="Summary")
     notebook.add(frames["Battle Stamps"], text="Battle Stamps")
@@ -150,5 +159,8 @@ def create_tabs(root):
     notebook.add(frames["Costumes, Patterns & Pieces"], text="Costumes, Patterns & Pieces")
     notebook.add(frames["Stats, Equips & World"], text="Stats, Equips & World")
     notebook.add(frames["Quests"], text="Quests")
+
+    if DEBUG_MODE:
+        notebook.add(frames["Debug"], text="Debug")
 
     return notebook, frames
