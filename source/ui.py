@@ -12,7 +12,7 @@ from .tabs.summary import SummaryTab
 from .tabs.debug import DebugTab
 
 # Developer settings
-DEBUG_MODE = False  # Set to True to enable the Debug tab for development purposes.
+DEBUG_MODE = True  # Set to True to enable the Debug tab for development purposes.
 
 # ---------- UI builder ----------
 

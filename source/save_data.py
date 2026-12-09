@@ -370,3 +370,126 @@ def calculate_level_from_xp(xp):
 def get_level_path_from_selected_world(selected_world):
     #world_name = AppState.selected_world.get()
     return WORLD_PATHS.get(selected_world, WORLD_PATHS["Suburbs"])
+
+
+# ---------------- costume inspection ----------------
+
+def _extract_serialized_object(text, start):
+    """
+    Extract one complete serialized object beginning at an opening brace.
+    Returns None if the object is incomplete.
+    """
+    if start >= len(text) or text[start] != "{":
+        return None
+
+    depth = 0
+
+    for index in range(start, len(text)):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+
+            if depth == 0:
+                return text[start + 1:index]
+
+    return None
+
+
+def _get_serialized_field(block, field_name):
+    match = re.search(
+        rf"\b{re.escape(field_name)}\s*=\s*([^;]*);",
+        block
+    )
+    return match.group(1).strip() if match else None
+
+
+def extract_costume_data(text):
+    """
+    Read costume definitions and their pattern/piece inventory entries.
+
+    This function is read-only. It does not modify the save text.
+
+    Returns:
+        List of dictionaries containing costume acquisition information.
+    """
+    if not isinstance(text, str) or not text:
+        return []
+
+    inventory = {}
+
+    # Find costume pattern and piece inventory entries.
+    inventory_pattern = re.compile(
+        r"\b(?P<name>Costume(?:Pattern|Piece)_[A-Za-z0-9_]+)"
+        r"\s*=\s*InventoryItem\s*\{"
+    )
+
+    for match in inventory_pattern.finditer(text):
+        block_start = match.end() - 1
+        block = _extract_serialized_object(text, block_start)
+
+        if block is None:
+            continue
+
+        amount = _get_serialized_field(block, "CurrentAmount")
+        item_type = _get_serialized_field(block, "ItemType")
+
+        inventory[match.group("name")] = {
+            "current_amount": int(amount) if amount and amount.isdigit() else None,
+            "item_type": item_type,
+        }
+
+    costumes = []
+
+    # Find actual costume definitions.
+    costume_pattern = re.compile(
+        r"\b(?P<name>Costume_[A-Za-z0-9_]+)"
+        r"\s*=\s*Costume\s*\{"
+    )
+
+    for match in costume_pattern.finditer(text):
+        block_start = match.end() - 1
+        block = _extract_serialized_object(text, block_start)
+
+        if block is None:
+            continue
+
+        acquired = _get_serialized_field(block, "Acquired")
+        disabled = _get_serialized_field(block, "Disabled")
+
+        aliases_match = re.search(
+            r"\bCostumePieceAliases\s*=\s*\[([^\]]*)\]",
+            block
+        )
+
+        aliases = []
+
+        if aliases_match:
+            aliases = [
+                alias.strip()
+                for alias in aliases_match.group(1).split(",")
+                if alias.strip()
+            ]
+
+        components = []
+
+        for alias in aliases:
+            item = inventory.get(alias)
+
+            components.append({
+                "alias": alias,
+                "item_type": item["item_type"] if item else None,
+                "current_amount": (
+                    item["current_amount"] if item else None
+                ),
+                "found": item is not None,
+            })
+
+        costumes.append({
+            "name": match.group("name"),
+            "acquired": acquired,
+            "disabled": disabled,
+            "components": components,
+        })
+
+    return costumes
