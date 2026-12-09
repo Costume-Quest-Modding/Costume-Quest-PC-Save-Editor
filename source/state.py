@@ -39,6 +39,14 @@ class AppState:
     quest_flags_var = None
     auto_backup_var = None
 
+    # Serialized Mission data (separate from QuestAccomplishments)
+    missions = None
+    missions_var = None
+
+    # Completed Primary and Secondary Missions (separate from Mission data)
+    completed_primary_missions = []
+    completed_secondary_missions = []
+
     @classmethod
     def init_vars(cls, root):
         cls.save_path = tk.StringVar()
@@ -67,3 +75,9 @@ class AppState:
         cls.quest_flags = []
         cls.quest_flags_var = tk.StringVar()
         cls.auto_backup_var = tk.BooleanVar(value=True)
+
+        cls.missions = None
+        cls.missions_var = tk.StringVar()
+
+        cls.completed_primary_missions = []
+        cls.completed_secondary_missions = []

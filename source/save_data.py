@@ -84,6 +84,66 @@ def extract_quests(text):
         return [q.strip() for q in quests_str.split(",") if q.strip()]
     return []
 
+
+def _extract_named_block(text, block_name):
+    """
+    Extracts the contents of a named {...} block.
+    Returns None if the block cannot be found or is incomplete.
+    """
+    match = re.search(rf"\b{re.escape(block_name)}\s*\{{", text)
+
+    if not match:
+        return None
+
+    start = match.end()
+    depth = 1
+
+    for i in range(start, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+
+            if depth == 0:
+                return text[start:i]
+
+    return None
+
+
+def extract_completed_missions(text):
+    """
+    Returns the completed primary and secondary mission IDs
+    from the SaveGameData block.
+
+    Returns:
+        (primary_missions, secondary_missions)
+    """
+    save_game_data = _extract_named_block(text, "SaveGameData")
+
+    if save_game_data is None:
+        return [], []
+
+    def extract_list(field_name):
+        match = re.search(
+            rf"\b{re.escape(field_name)}\s*=\s*\[([^\]]*)\]\s*;",
+            save_game_data
+        )
+
+        if not match:
+            return []
+
+        return [
+            mission.strip()
+            for mission in match.group(1).split(",")
+            if mission.strip()
+        ]
+
+    primary = extract_list("CompletedPrimaryMissions")
+    secondary = extract_list("CompletedSecondaryMissions")
+
+    return primary, secondary
+
+
 # Extracts the equipped stamps for Everett, Reynold/Wren, and Lucy from the save data.
 def extract_equipped_stamps(text):
     match = re.search(r"\{Everett=[^{}]*\}", text)

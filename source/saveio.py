@@ -6,12 +6,13 @@ from datetime import datetime
 from tkinter import filedialog, messagebox
 import tkinter as tk
 from . import save_data
-from .save_data import extract_save_data, extract_quests, calculate_level_from_xp, update_current_candy
+from .save_data import extract_save_data, extract_quests, extract_completed_missions ,calculate_level_from_xp, update_current_candy
 from .state import AppState
 from .constants import (
     COSTUME_DISPLAY_NAMES, XP_THRESHOLDS, WORLD_PATHS, CARD_PATTERN,
     BATTLE_ITEM_NAMES, BATTLE_ITEM_PATTERN
 )
+from .mission_data import extract_missions
 
 # ---------------- utility / parsing ----------------
 
@@ -95,9 +96,24 @@ def open_save_dialog():
     AppState.suburbsbobbing_var.set(str(parsed.suburbs_bobbing_high_score))
     AppState.mallbobbing_var.set(str(parsed.mall_bobbing_high_score))
     AppState.countrybobbing_var.set(str(parsed.country_bobbing_high_score))
+
     # --- QUESTS ---
     AppState.quest_flags = extract_quests(raw_text)
     AppState.quest_flags_var.set(",".join(AppState.quest_flags))
+
+    # --- COMPLETED MISSIONS ---
+    (AppState.completed_primary_missions, AppState.completed_secondary_missions) = extract_completed_missions(raw_text)
+
+    print("Completed Primary Missions:", AppState.completed_primary_missions)
+    print("Completed Secondary Missions:", AppState.completed_secondary_missions)
+
+    # --- MISSION DATA ---
+    AppState.missions = extract_missions(raw_text)
+
+    if AppState.missions_var is not None:
+        AppState.missions_var.set(
+            "loaded" if AppState.missions else ""
+        )
 
     for i in range(3):
         if i < len(parsed.equipped_costumes):
